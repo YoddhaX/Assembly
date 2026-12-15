@@ -34,6 +34,28 @@ def test_canonical_url_drops_noise() -> None:
     assert canonical_url("http:///no-host") == ""
 
 
+def test_canonical_url_handles_explicit_and_malformed_ports() -> None:
+    assert (
+        canonical_url("https://www.Example.com:8443/Path/?utm_source=x&b=2#frag")
+        == "https://example.com:8443/Path?b=2"
+    )
+    assert canonical_url("http://example.com:8080/a/") == "http://example.com:8080/a"
+    assert canonical_url("https://example.com:invalid/path") == ""
+    assert canonical_url("https://example.com:99999/path") == ""
+    assert canonical_url("https://example.com:-1/path") == ""
+
+
+def test_add_source_accepts_malformed_port_url_without_crashing() -> None:
+    manager = _manager()
+    source_id = manager.add_source(
+        "Malformed Port Source", "https://example.com:invalid/page"
+    )
+    assert source_id == "s1"
+    sources = manager.get_final_sources(used_only=False)
+    assert len(sources) == 1
+    assert sources[0]["url"] == "https://example.com:invalid/page"
+
+
 def test_url_variants_dedupe_to_one_source() -> None:
     manager = _manager()
     first = manager.add_source("T", "https://example.com/page?utm_source=news")

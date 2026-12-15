@@ -222,13 +222,13 @@ def canonical_url(url: str) -> str:
         text = "https://" + text
     try:
         parts = urlsplit(text)
+        port = parts.port
     except ValueError:
         return ""
     if not parts.hostname:
         return ""
     host = parts.hostname.lower()
     host = host.removeprefix("www.")
-    port = parts.port
     if (parts.scheme == "http" and port == 80) or (
         parts.scheme == "https" and port == 443
     ):
